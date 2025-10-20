@@ -1,0 +1,1 @@
+# Animals views module
