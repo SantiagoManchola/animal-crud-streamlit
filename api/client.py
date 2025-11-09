@@ -132,6 +132,46 @@ def delete_animal(animal_id: int) -> bool:
         return False
 
 
+def search_animals_by_weight(min_weight: float) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search animals by minimum weight
+    
+    Args:
+        min_weight: Minimum weight in kilograms
+    
+    Returns:
+        List of animals or None if error
+    """
+    try:
+        url = f"{API_URL}/animals/search/by-weight?min_weight={min_weight}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching animals by weight: {e}")
+        return None
+
+
+def search_animals_by_name(name: str) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search animals by name (partial match, case-insensitive)
+    
+    Args:
+        name: Text to search in animal names
+    
+    Returns:
+        List of animals or None if error
+    """
+    try:
+        url = f"{API_URL}/animals/search/by-name?name={name}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching animals by name: {e}")
+        return None
+
+
 # ==================== HABITAT API FUNCTIONS ====================
 
 def fetch_habitats(is_covered: Optional[str] = None) -> Optional[List[Dict[str, Any]]]:
@@ -252,6 +292,43 @@ def delete_habitat(habitat_id: int) -> Union[bool, Dict[str, Any]]:
     except Exception as e:
         print(f"Error deleting habitat: {e}")
         return False
+
+
+def fetch_habitat_with_animals(habitat_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Fetch a single habitat with its animals (Master-Detail)
+    
+    Args:
+        habitat_id: ID of the habitat
+    
+    Returns:
+        Habitat data with animals array or None if not found
+    """
+    try:
+        url = f"{API_URL}/habitats/{habitat_id}/with-animals"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching habitat {habitat_id} with animals: {e}")
+        return None
+
+
+def fetch_all_habitats_with_animals() -> Optional[List[Dict[str, Any]]]:
+    """
+    Fetch all habitats with their animals
+    
+    Returns:
+        List of habitats with animals or None if error
+    """
+    try:
+        url = f"{API_URL}/habitats/with-animals"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching habitats with animals: {e}")
+        return None
 
 
 # ==================== HEALTH CHECK ====================

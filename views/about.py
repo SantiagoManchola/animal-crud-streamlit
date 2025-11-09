@@ -91,26 +91,30 @@ def render():
         
         # Endpoints
         st.markdown("---")
-        st.markdown("**Endpoints Planeados**")
+        st.markdown("**Endpoints Disponibles**")
         
         # Animales
         st.markdown("**Animales**")
         st.markdown("""
-        - `GET /api/animals`
-        - `GET /api/animals/:id`
-        - `POST /api/animals`
-        - `PUT /api/animals/:id`
-        - `DELETE /api/animals/:id`
+        - `GET /api/animals` - Listar todos los animales
+        - `GET /api/animals/:id` - Obtener animal por ID
+        - `POST /api/animals` - Crear nuevo animal
+        - `PUT /api/animals/:id` - Actualizar animal
+        - `DELETE /api/animals/:id` - Eliminar animal
+        - `GET /api/animals/search/by-weight?min_weight={valor}` ⭐ **NUEVO**
+        - `GET /api/animals/search/by-name?name={texto}` ⭐ **NUEVO**
         """)
         
         # Habitat
         st.markdown("**Habitat**")
         st.markdown("""
-        - `GET /api/habitat`
-        - `GET /api/habitat/:id`
-        - `POST /api/habitat`
-        - `PUT /api/habitat/:id`
-        - `DELETE /api/habitat/:id`
+        - `GET /api/habitat` - Listar todos los habitats
+        - `GET /api/habitat/:id` - Obtener habitat por ID
+        - `POST /api/habitat` - Crear nuevo habitat
+        - `PUT /api/habitat/:id` - Actualizar habitat
+        - `DELETE /api/habitat/:id` - Eliminar habitat
+        - `GET /api/habitats/:id/with-animals` ⭐ **NUEVO** (Maestro-Detalle)
+        - `GET /api/habitats/with-animals` ⭐ **NUEVO** (Todos con animales)
         """)
         
         # Health endpoint
@@ -119,6 +123,28 @@ def render():
         """, unsafe_allow_html=True)
     
     # Auto-refresh toggle
+    st.markdown("---")
+    
+    # New Features Section
+    with st.container():
+        st.markdown("### ⭐ Nuevas Funcionalidades (v1.1.0)")
+        st.caption("Implementadas el 9 de Noviembre, 2025")
+        
+        st.markdown("**🔍 Búsqueda Personalizada de Animales**")
+        st.markdown("""
+        - **Por Peso Mínimo**: Encuentra animales con peso mayor o igual al especificado
+        - **Por Nombre**: Búsqueda parcial en nombres (case-insensitive)
+        """)
+        
+        st.markdown("**🌳 Vista Maestro-Detalle de Habitats**")
+        st.markdown("""
+        - Visualiza habitats con todos sus animales asociados
+        - Vista de habitat individual o todos los habitats
+        - Estadísticas completas por habitat
+        """)
+        
+        st.info("💡 **Accede a estas funcionalidades desde el menú lateral:**\n- Animales → 🔍 Búsqueda Personalizada\n- Habitats → 🌳 Habitats con Animales")
+    
     st.markdown("---")
     auto_refresh = st.toggle("🔄 Auto-refrescar estado del API cada 5 segundos", value=False)
     

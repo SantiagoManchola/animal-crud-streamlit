@@ -13,12 +13,14 @@ from views.animals import search_edit as animals_search_edit
 from views.animals import search_delete as animals_search_delete
 from views.animals import edit as animals_edit
 from views.animals import delete as animals_delete
+from views.animals import search as animals_search
 from views.habitats import list_all as habitats_list
 from views.habitats import create as habitats_create
 from views.habitats import search_edit as habitats_search_edit
 from views.habitats import search_delete as habitats_search_delete
 from views.habitats import edit as habitats_edit
 from views.habitats import delete as habitats_delete
+from views.habitats import master_detail as habitats_master_detail
 
 
 # Page configuration
@@ -88,7 +90,8 @@ with st.sidebar:
                 "Listar Todos",
                 "Crear Animal",
                 "Buscar y Editar",
-                "Buscar y Eliminar"
+                "Buscar y Eliminar",
+                "🔍 Búsqueda Personalizada"
             ],
             label_visibility="collapsed",
             key="animals_submenu"
@@ -101,7 +104,8 @@ with st.sidebar:
                 "Listar Todos",
                 "Crear Habitat",
                 "Buscar y Editar",
-                "Buscar y Eliminar"
+                "Buscar y Eliminar",
+                "🌳 Habitats con Animales"
             ],
             label_visibility="collapsed",
             key="habitats_submenu"
@@ -156,6 +160,8 @@ if main_menu == "Animales":
         animals_search_edit.render()
     elif sub_menu == "Buscar y Eliminar":
         animals_search_delete.render()
+    elif sub_menu == "🔍 Búsqueda Personalizada":
+        animals_search.render()
 
 elif main_menu == "Habitats":
     # Progressive internal routing
@@ -181,6 +187,8 @@ elif main_menu == "Habitats":
         habitats_search_edit.render()
     elif sub_menu == "Buscar y Eliminar":
         habitats_search_delete.render()
+    elif sub_menu == "🌳 Habitats con Animales":
+        habitats_master_detail.render()
 
 elif main_menu == "Acerca de":
     about.render()
