@@ -424,3 +424,292 @@ def prepare_habitat_data(data: Dict[str, Any]) -> Dict[str, Any]:
         prepared["establishedDate"] = format_datetime_for_api(prepared["establishedDate"])
     
     return prepared
+
+
+# ==================== KEEPER API FUNCTIONS ====================
+
+def fetch_keepers(is_active: Optional[bool] = None) -> Optional[List[Dict[str, Any]]]:
+    """
+    Fetch keepers from API with optional filter
+    
+    Args:
+        is_active: Filter by active status (None for all, True for active, False for inactive)
+    
+    Returns:
+        List of keepers or None if error
+    """
+    try:
+        url = f"{API_URL}/keepers"
+        
+        if is_active is not None:
+            url += f"?is_active={'true' if is_active else 'false'}"
+        
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching keepers: {e}")
+        return None
+
+
+def fetch_keeper_by_id(keeper_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Fetch a single keeper by ID
+    
+    Args:
+        keeper_id: ID of the keeper
+    
+    Returns:
+        Keeper data or None if not found
+    """
+    try:
+        url = f"{API_URL}/keepers/{keeper_id}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching keeper {keeper_id}: {e}")
+        return None
+
+
+def create_keeper(data: Dict[str, Any]) -> Union[Dict[str, Any], Dict[str, bool], None]:
+    """
+    Create a new keeper
+    
+    Args:
+        data: Keeper data
+    
+    Returns:
+        Created keeper, error409 dict, or None
+    """
+    try:
+        url = f"{API_URL}/keepers"
+        headers = {"Content-Type": "application/json"}
+        response = requests.post(url, json=data, headers=headers, timeout=5)
+        
+        if response.status_code == 409:
+            return {"error409": True}
+        
+        if response.ok:
+            return response.json()
+        else:
+            # Return structured error info for UI
+            try:
+                body = response.json()
+            except:
+                body = response.text[:2000]
+            
+            return {
+                "error": True,
+                "status": response.status_code,
+                "body": body
+            }
+    except Exception as e:
+        print(f"Error creating keeper: {e}")
+        return None
+
+
+def update_keeper(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    """
+    Update an existing keeper
+    
+    Args:
+        data: Keeper data with id
+    
+    Returns:
+        Updated keeper or None
+    """
+    try:
+        keeper_id = data.get("id")
+        url = f"{API_URL}/keepers/{keeper_id}"
+        headers = {"Content-Type": "application/json"}
+        response = requests.put(url, json=data, headers=headers, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error updating keeper: {e}")
+        return None
+
+
+def delete_keeper(keeper_id: int) -> bool:
+    """
+    Delete a keeper by ID
+    
+    Args:
+        keeper_id: ID of the keeper
+    
+    Returns:
+        True if successful, False otherwise
+    """
+    try:
+        url = f"{API_URL}/keepers/{keeper_id}"
+        response = requests.delete(url, timeout=5)
+        response.raise_for_status()
+        return True
+    except Exception as e:
+        print(f"Error deleting keeper: {e}")
+        return False
+
+
+def search_keepers_by_specialization(specialization: str) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search keepers by specialization
+    
+    Args:
+        specialization: Exact specialization to search
+    
+    Returns:
+        List of keepers or None if error
+    """
+    try:
+        url = f"{API_URL}/keepers/search/by-specialization?specialization={specialization}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching keepers by specialization: {e}")
+        return None
+
+
+def search_keepers_by_experience(min_years: int) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search keepers by minimum years of experience
+    
+    Args:
+        min_years: Minimum years of experience
+    
+    Returns:
+        List of keepers ordered by experience desc, or None if error
+    """
+    try:
+        url = f"{API_URL}/keepers/search/by-experience?min_years={min_years}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching keepers by experience: {e}")
+        return None
+
+
+def search_keepers_by_name(name: str) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search keepers by name (partial match in first or last name)
+    
+    Args:
+        name: Text to search in keeper names
+    
+    Returns:
+        List of keepers or None if error
+    """
+    try:
+        url = f"{API_URL}/keepers/search/by-name?name={name}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching keepers by name: {e}")
+        return None
+
+
+def search_active_keepers_by_specialization(specialization: str) -> Optional[List[Dict[str, Any]]]:
+    """
+    Search active keepers by specialization
+    
+    Args:
+        specialization: Specialization to search
+    
+    Returns:
+        List of active keepers or None if error
+    """
+    try:
+        url = f"{API_URL}/keepers/search/active-by-specialization?specialization={specialization}"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error searching active keepers by specialization: {e}")
+        return None
+
+
+# ==================== ANIMAL-KEEPER ASSIGNMENT FUNCTIONS ====================
+
+def assign_keeper_to_animal(animal_id: int, keeper_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Assign a keeper to an animal
+    
+    Args:
+        animal_id: ID of the animal
+        keeper_id: ID of the keeper to assign
+    
+    Returns:
+        Updated animal data or None if error
+    """
+    try:
+        url = f"{API_URL}/animals/{animal_id}/assign-keeper"
+        headers = {"Content-Type": "application/json"}
+        data = {"keeperId": keeper_id}
+        response = requests.put(url, json=data, headers=headers, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error assigning keeper to animal: {e}")
+        return None
+
+
+def fetch_animal_with_keeper(animal_id: int) -> Optional[Dict[str, Any]]:
+    """
+    Fetch an animal with its keeper information
+    
+    Args:
+        animal_id: ID of the animal
+    
+    Returns:
+        Dict with 'animal' and 'keeper' keys, or None if error
+    """
+    try:
+        url = f"{API_URL}/animals/{animal_id}/with-keeper"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching animal with keeper: {e}")
+        return None
+
+
+def fetch_all_animals_with_keepers() -> Optional[List[Dict[str, Any]]]:
+    """
+    Fetch all animals with their keeper information
+    
+    Returns:
+        List of dicts with 'animal' and 'keeper' keys, or None if error
+    """
+    try:
+        url = f"{API_URL}/animals/with-keepers"
+        response = requests.get(url, timeout=5)
+        response.raise_for_status()
+        return response.json()
+    except Exception as e:
+        print(f"Error fetching animals with keepers: {e}")
+        return None
+
+
+def prepare_keeper_data(data: Dict[str, Any]) -> Dict[str, Any]:
+    """
+    Prepare keeper data for API submission
+    
+    Args:
+        data: Raw keeper data
+    
+    Returns:
+        Prepared data for API
+    """
+    prepared = data.copy()
+    
+    # Ensure proper data types
+    if "yearsOfExperience" in prepared:
+        prepared["yearsOfExperience"] = int(prepared["yearsOfExperience"])
+    
+    if "isActive" in prepared:
+        prepared["isActive"] = bool(prepared["isActive"])
+    
+    return prepared
